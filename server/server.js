@@ -70,6 +70,12 @@ io.on('connection', socket => {
     io.to(room.hostId).emit('game:action', { playerIndex, action });
   });
 
+  socket.on('game:requestSnapshot', ({ code } = {}) => {
+    const room = rooms.get(String(code || '').toUpperCase());
+    if (!room || room.status !== 'playing' || !room.state) return;
+    socket.emit('game:snapshot', room.state);
+  });
+
   socket.on('game:snapshot', ({ code, snapshot } = {}) => {
     const room = rooms.get(String(code || '').toUpperCase());
     if (!room || room.status !== 'playing' || room.hostId !== socket.id) return;
